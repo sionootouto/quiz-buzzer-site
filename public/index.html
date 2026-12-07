@@ -20,10 +20,11 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 .stats{display:flex;justify-content:space-between;gap:12px}.stat{color:var(--muted);font-size:12px}.stat strong{display:block;color:#fff;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
 #gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}\n@media(max-width:600px){#gamePanel{width:calc(100vw - 12px);margin-left:calc((100% - 100vw)/2 + 6px);margin-right:calc((100% - 100vw)/2 + 6px)}#gamePanel canvas{height:220px}}
 .status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
-.play-area{margin-top:12px;height:270px;border:3px solid #f5f7fb;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.play-area{margin-top:12px;height:300px;border:3px solid #f5f7fb;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .play-zone{display:flex;align-items:center;justify-content:center;color:#111;font-size:28px;font-weight:900;touch-action:none}
-.ka-zone{height:60%;background:var(--blue);border-bottom:3px solid #171b24}
-.don-zone{height:40%;background:var(--red)}
+.ka-zone{height:40%;flex:0 0 40%;background:var(--blue);border-bottom:3px solid #171b24}
+.don-zone{height:60%;flex:0 0 60%;background:#222936;position:relative}
+.don-zone span{width:min(68vw,190px);height:min(68vw,190px);max-height:100%;aspect-ratio:1;border-radius:50%;background:var(--red);border:4px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15);touch-action:none}
 .play-zone:active{filter:brightness(.88)}
 .hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
 #result{display:none;text-align:center}#result h2{margin:4px 0 8px}#result strong{font-size:36px;color:var(--gold)}
@@ -157,9 +158,16 @@ playArea.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
  e.preventDefault();
  const rect=playArea.getBoundingClientRect();
- const relativeY=e.clientY-rect.top;
- const type=relativeY<rect.height*.6?'ka':'don';
- hit(type,Number.isFinite(e.timeStamp)?e.timeStamp:performance.now());
+ const x=e.clientX-rect.left,y=e.clientY-rect.top;
+ const kaBoundary=rect.height*.4;
+ let type=null;
+ if(y<kaBoundary){type='ka';}
+ else{
+  const cx=rect.width/2,cy=kaBoundary+(rect.height-kaBoundary)/2;
+  const radius=Math.min(rect.width*.34,(rect.height-kaBoundary)*.46);
+  if(Math.hypot(x-cx,y-cy)<=radius)type='don';
+ }
+ if(type)hit(type,Number.isFinite(e.timeStamp)?e.timeStamp:performance.now());
 });
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
