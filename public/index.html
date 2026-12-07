@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#171b24;--panel:#222936;--muted:#aab5c5;--gold:#ffd166;--red:#ff626b;--blue:#54baff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
-main{width:min(760px,100%);margin:auto;padding:22px 15px calc(26px + env(safe-area-inset-bottom))}
+main{width:min(1100px,100%);margin:auto;padding:22px 15px calc(26px + env(safe-area-inset-bottom))}
 h1{text-align:center;font-size:clamp(23px,6vw,32px);margin:7px 0 5px}.subtitle{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
 .panel{background:var(--panel);border:1px solid #354052;border-radius:18px;padding:17px;margin:14px 0}
 .setting-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.setting-head label{font-weight:700}.setting-head output{font-size:23px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -18,7 +18,7 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 #startBtn{width:100%;padding:16px;background:var(--gold);color:#252525;font-size:18px;margin-top:15px}
 #startBtn:disabled{opacity:.5}
 .stats{display:flex;justify-content:space-between;gap:12px}.stat{color:var(--muted);font-size:12px}.stat strong{display:block;color:#fff;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
-#gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}
+#gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}\n@media(max-width:600px){#gamePanel{width:calc(100vw - 12px);margin-left:calc((100% - 100vw)/2 + 6px);margin-right:calc((100% - 100vw)/2 + 6px)}#gamePanel canvas{height:220px}}
 .status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .hit{min-height:82px;font-size:23px;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
