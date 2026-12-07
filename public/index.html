@@ -72,7 +72,8 @@ const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const statusEl=document.getElementById('status'),comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
 const kaLeftBtn=document.getElementById('kaLeftBtn'),donLeftBtn=document.getElementById('donLeftBtn'),donRightBtn=document.getElementById('donRightBtn'),kaRightBtn=document.getElementById('kaRightBtn');
 let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
-function hitWindow(){return 101;}
+const GOOD_WINDOW=25.025,OK_WINDOW=75.075,BAD_WINDOW=108.442;
+function hitWindow(){return BAD_WINDOW;}
 let width=0,height=0,dpr=1;
 function resize(){
  const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
@@ -134,8 +135,14 @@ function hit(type,inputTime=performance.now()){
  const target=notes.find(n=>!n.done);
  if(!target||Math.abs(target.time-inputTime)>hitWindow())return;
  if(target.type!==type){finish('miss');return;}
- target.done=true;score++;combo++;comboEl.textContent=combo;scoreEl.textContent=score;
- statusEl.textContent='良！';
+ target.done=true;score++;scoreEl.textContent=score;
+ const diff=Math.abs(target.time-inputTime);
+ let judgement;
+ if(diff<=GOOD_WINDOW){judgement='良';combo++;}
+ else if(diff<=OK_WINDOW){judgement='可';combo++;}
+ else {judgement='不可';combo=0;}
+ comboEl.textContent=combo;
+ statusEl.textContent=judgement+'！';
 }
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
