@@ -71,7 +71,8 @@ const gamePanel=document.getElementById('gamePanel'),result=document.getElementB
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const statusEl=document.getElementById('status'),comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
 const kaLeftBtn=document.getElementById('kaLeftBtn'),donLeftBtn=document.getElementById('donLeftBtn'),donRightBtn=document.getElementById('donRightBtn'),kaRightBtn=document.getElementById('kaRightBtn');
-let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0,hitWindow=145;
+let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
+function hitWindow(){return Math.max(18,Math.min(120,interval*0.42));}
 let width=0,height=0,dpr=1;
 function resize(){
  const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
@@ -121,18 +122,17 @@ function draw(now){
 function frame(now){
  if(!active)return;
  while(nextIndex<Math.floor((now-startAt)/interval)+18){notes.push(newNote(nextIndex));nextIndex++;}
- for(const n of notes){if(!n.done&&now>n.time+hitWindow){n.done=true;finish('miss');return;}}
+ for(const n of notes){if(!n.done&&now>n.time+hitWindow()){n.done=true;finish('miss');return;}}
  notes=notes.filter(n=>!n.done||now-n.time<500);
  draw(now);
  const next=notes.find(n=>!n.done);
  statusEl.textContent=next?'次：'+(next.type==='don'?'ドン':'カッ'):'';
  raf=requestAnimationFrame(frame);
 }
-function hit(type){
+function hit(type,inputTime=performance.now()){
  if(!active)return;
- const now=performance.now();
  const target=notes.find(n=>!n.done);
- if(!target||Math.abs(target.time-now)>hitWindow)return;
+ if(!target||Math.abs(target.time-inputTime)>hitWindow())return;
  if(target.type!==type){finish('miss');return;}
  target.done=true;score++;combo++;comboEl.textContent=combo;scoreEl.textContent=score;
  statusEl.textContent='良！';
@@ -140,7 +140,7 @@ function hit(type){
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
-function bindHitButton(btn,type){btn.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.isPrimary===false)return;e.preventDefault();try{btn.setPointerCapture(e.pointerId);}catch(_){}hit(type);});}
+function bindHitButton(btn,type){btn.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.isPrimary===false)return;e.preventDefault();hit(type,Number.isFinite(e.timeStamp)?e.timeStamp:performance.now());});}
 for(const btn of [donLeftBtn,donRightBtn])bindHitButton(btn,'don');
 for(const btn of [kaLeftBtn,kaRightBtn])bindHitButton(btn,'ka');
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
