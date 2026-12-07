@@ -20,7 +20,7 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 .stats{display:flex;justify-content:space-between;gap:12px}.stat{color:var(--muted);font-size:12px}.stat strong{display:block;color:#fff;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
 #gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}\n@media(max-width:600px){#gamePanel{width:calc(100vw - 12px);margin-left:calc((100% - 100vw)/2 + 6px);margin-right:calc((100% - 100vw)/2 + 6px)}#gamePanel canvas{height:220px}}
 .status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .hit{min-height:82px;font-size:23px;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
 .hit small{font-size:12px;font-weight:600}.don{background:var(--red)}.ka{background:var(--blue)}
 .hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
@@ -49,8 +49,10 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 <canvas id="field" aria-label="流れてくるドンとカッのノーツ"></canvas>
 <div class="status" id="status">準備中...</div>
 <div class="controls">
-<button class="hit don" id="donBtn">ドン<small>F / ←</small></button>
-<button class="hit ka" id="kaBtn">カッ<small>J / →</small></button>
+<button class="hit ka" id="kaLeftBtn">カッ<small>左手</small></button>
+<button class="hit don" id="donLeftBtn">ドン<small>左手</small></button>
+<button class="hit don" id="donRightBtn">ドン<small>右手</small></button>
+<button class="hit ka" id="kaRightBtn">カッ<small>右手</small></button>
 </div>
 <p class="hint">音符が判定ラインに重なった瞬間にタップ！1回でもミスすると終了</p>
 </section>
@@ -68,7 +70,7 @@ const startBtn=document.getElementById('startBtn'),settings=document.getElementB
 const gamePanel=document.getElementById('gamePanel'),result=document.getElementById('result');
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const statusEl=document.getElementById('status'),comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
-const donBtn=document.getElementById('donBtn'),kaBtn=document.getElementById('kaBtn');
+const kaLeftBtn=document.getElementById('kaLeftBtn'),donLeftBtn=document.getElementById('donLeftBtn'),donRightBtn=document.getElementById('donRightBtn'),kaRightBtn=document.getElementById('kaRightBtn');
 let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0,hitWindow=145;
 let width=0,height=0,dpr=1;
 function resize(){
@@ -138,8 +140,8 @@ function hit(type){
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
-donBtn.addEventListener('pointerdown',e=>{e.preventDefault();hit('don');});
-kaBtn.addEventListener('pointerdown',e=>{e.preventDefault();hit('ka');});
+for(const btn of [donLeftBtn,donRightBtn])btn.addEventListener('pointerdown',e=>{e.preventDefault();hit('don');});
+for(const btn of [kaLeftBtn,kaRightBtn])btn.addEventListener('pointerdown',e=>{e.preventDefault();hit('ka');});
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
 resize();
