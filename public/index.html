@@ -95,19 +95,19 @@ function finish(reason){
 }
 function draw(now){
  ctx.clearRect(0,0,width,height);
- const y=height*.52,hitX=width*.15,travel=width*.82,lead=1800;
+ const y=height*.52,hitX=width*.15,noteGap=36;
  ctx.fillStyle='#202b3b';ctx.fillRect(0,y-3,width,6);
  // 小節線：16個ごと
  for(let i=0;i<=nextIndex+2;i++){
   if(i%16!==0)continue;
-  const t=startAt+i*interval,x=hitX+((t-now)/lead)*travel;
+  const t=startAt+i*interval,x=hitX+((t-now)/interval)*noteGap;
   if(x>-5&&x<width+5){ctx.strokeStyle='#718096';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,height-20);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#aab5c5';ctx.font='11px sans-serif';ctx.fillText('小節',x+4,15);}
  }
  ctx.fillStyle='#ffd166';ctx.fillRect(hitX-2,17,4,height-34);
  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(hitX,y,5,0,Math.PI*2);ctx.fill();
  for(const n of notes){
   if(n.done)continue;
-  const x=hitX+((n.time-now)/lead)*travel;
+  const x=hitX+((n.time-now)/interval)*noteGap;
   if(x < -40 || x > width+45)continue;
   const color=n.type==='don'?'#ff626b':'#54baff';
   ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
