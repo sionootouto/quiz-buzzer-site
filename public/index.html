@@ -1,22 +1,148 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#6554d9"><title>Qinade</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="app">
-<section id="entry" class="panel entry-screen">
-<div id="entryHome"><header class="title-header"><h1>Qinade</h1></header><div class="entry-choice"><button id="showCreate" class="primary">ルームを作成する</button><button id="showJoin" class="secondary">ルームに参加する</button></div></div>
-<section id="createScreen" hidden><button id="backHomeCreate" class="quiet small">← 戻る</button><h2>ルームを作成</h2>
-<label>あなたの名前<input id="name" maxlength="24" placeholder="例：たんごむ" autocomplete="nickname"></label>
-<label>回答時間<select id="answerTime"><option value="10">10秒</option><option value="15">15秒</option><option value="30" selected>30秒</option><option value="60">60秒</option><option value="0">時間制限なし</option></select></label>
-<label>出題方法<select id="questionMode"><option value="rotate">順番に出題する</option><option value="single">作成者だけが出題する</option><option value="free">誰でも自由に出題する</option></select></label>
-<label class="checkline"><input id="scoring" type="checkbox"> 点数をつける（正解で＋1点）</label>
-<fieldset><legend>不正解のペナルティ（複数選択可）</legend><label class="checkline"><input id="penaltySkip" type="checkbox"> 次の問題は回答できない</label><label class="checkline"><input id="penaltyQuestion" type="checkbox" checked> この問題は再回答できない</label><label class="checkline"><input id="penaltyMinus" type="checkbox"> 点数を−1点</label></fieldset>
-<label>ルームコード<select id="codeMode"><option value="random">ランダム（4桁）</option><option value="custom">自分で決める</option></select></label><label id="customCodeWrap" hidden>4桁のコード<input id="customCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="例：1234"></label>
-<p class="hint">途中参加もできます。出題者が回答する設定・人数制限はありません。</p><button id="create" class="primary wide">ルームを作成</button></section>
-<section id="joinScreen" hidden><button id="backHomeJoin" class="quiet small">← 戻る</button><h2>ルームに参加</h2><label>あなたの名前<input id="joinName" maxlength="24" placeholder="例：たんごむ" autocomplete="nickname"></label><label>4桁のルームコード<input id="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="例：1234"></label><button id="join" class="primary wide">参加する</button></section>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171b24">
+<title>でたらめ長複合トレーニング</title>
+<style>
+:root{color-scheme:dark;--bg:#171b24;--panel:#222936;--muted:#aab5c5;--gold:#ffd166;--red:#ff626b;--blue:#54baff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+main{width:min(760px,100%);margin:auto;padding:22px 15px calc(26px + env(safe-area-inset-bottom))}
+h1{text-align:center;font-size:clamp(23px,6vw,32px);margin:7px 0 5px}.subtitle{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+.panel{background:var(--panel);border:1px solid #354052;border-radius:18px;padding:17px;margin:14px 0}
+.setting-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.setting-head label{font-weight:700}.setting-head output{font-size:23px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:17px 0 5px;accent-color:var(--gold)}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
+#startBtn{width:100%;padding:16px;background:var(--gold);color:#252525;font-size:18px;margin-top:15px}
+#startBtn:disabled{opacity:.5}
+.stats{display:flex;justify-content:space-between;gap:12px}.stat{color:var(--muted);font-size:12px}.stat strong{display:block;color:#fff;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
+#gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}
+.status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.hit{min-height:82px;font-size:23px;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.hit small{font-size:12px;font-weight:600}.don{background:var(--red)}.ka{background:var(--blue)}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
+#result{display:none;text-align:center}#result h2{margin:4px 0 8px}#result strong{font-size:36px;color:var(--gold)}
+#retryBtn{width:100%;padding:15px;background:var(--gold);color:#222;font-size:17px;margin-top:14px}
+.hidden{display:none!important}
+@media(max-width:420px){main{padding-left:11px;padding-right:11px}.panel{padding:14px}canvas{height:190px}}
+</style>
+</head>
+<body>
+<main>
+<h1>でたらめ長複合トレーニング</h1>
+<p class="subtitle">16分音符をひたすら叩く練習ゲーム</p>
+<section class="panel" id="settings">
+<div class="setting-head"><label for="bpm">BPM</label><output id="bpmValue">180</output></div>
+<input id="bpm" type="range" min="60" max="300" step="1" value="180">
+<div class="range-labels"><span>60</span><span>300</span></div>
+<button id="startBtn">ゲームスタート</button>
 </section>
-<section id="game" hidden>
-<div class="roombar panel"><div><span class="muted">ROOM</span><strong id="roomCode"></strong></div><button id="copy" class="secondary small">コードをコピー</button><button id="leave" class="quiet small">退出</button></div>
-<div class="columns"><section class="panel mainpanel"><div class="statusline"><span id="stateBadge" class="badge">待機中</span><span id="statusText">出題を待っています</span></div><div id="questionArea"><div class="empty">まだ問題はありません。</div></div><div id="buzzerArea"></div>
-<div id="setterTools" hidden><h3>出題する</h3><label>問題文<textarea id="questionText" maxlength="1200" rows="4" placeholder="問題を入力（写真問題なら写真だけでもOK）"></textarea></label><label class="upload">写真を追加<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="画像プレビュー" hidden><div class="buttonrow"><button id="startQuestion" class="primary">出題開始</button></div></div>
-<div id="judgeTools" hidden><h3>回答判定</h3><p id="answerForJudge" class="hint">回答を待っています。</p><div class="buttonrow"><button id="correct" class="good">正解</button><button id="wrong" class="danger">不正解</button><button id="endQuestion" class="secondary">問題終了</button></div></div>
-<div id="revealTools" hidden><h3>正解発表</h3><label>正解を入力<input id="correctAnswer" type="text" maxlength="300" placeholder="正解を入力してください"></label><label>備考（任意）<textarea id="correctNote" maxlength="1000" rows="3" placeholder="補足説明など"></textarea></label><div class="buttonrow"><button id="revealAnswer" class="good">正解を発表する</button></div></div><div id="nextTools" hidden><button id="next" class="primary wide">次の問題へ</button></div></section><aside class="panel players"><h2>参加者 <span id="count">0</span></h2><ul id="playerList"></ul></aside></div></section><div id="toast" role="status"></div></main>
-<script src="/socket.io/socket.io.js"></script><script src="app.js"></script></body></html>
+<section class="panel hidden" id="gamePanel">
+<div class="stats">
+<div class="stat">コンボ<strong id="combo">0</strong></div>
+<div class="stat">成功数<strong id="score">0</strong></div>
+<div class="stat">BPM<strong id="liveBpm">180</strong></div>
+</div>
+<canvas id="field" aria-label="流れてくるドンとカッのノーツ"></canvas>
+<div class="status" id="status">準備中...</div>
+<div class="controls">
+<button class="hit don" id="donBtn">ドン<small>F / ←</small></button>
+<button class="hit ka" id="kaBtn">カッ<small>J / →</small></button>
+</div>
+<p class="hint">音符が判定ラインに重なった瞬間にタップ！1回でもミスすると終了</p>
+</section>
+<section class="panel" id="result">
+<h2 id="resultTitle">ゲーム終了</h2>
+<p>成功数</p><strong id="finalScore">0</strong>
+<p id="resultMessage"></p>
+<button id="retryBtn">もう一度プレイ</button>
+</section>
+</main>
+<script>
+(()=>{
+const bpm=document.getElementById('bpm'),bpmValue=document.getElementById('bpmValue');
+const startBtn=document.getElementById('startBtn'),settings=document.getElementById('settings');
+const gamePanel=document.getElementById('gamePanel'),result=document.getElementById('result');
+const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
+const statusEl=document.getElementById('status'),comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
+const donBtn=document.getElementById('donBtn'),kaBtn=document.getElementById('kaBtn');
+let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0,hitWindow=145;
+let width=0,height=0,dpr=1;
+function resize(){
+ const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
+ width=Math.max(1,rect.width);height=Math.max(1,rect.height);
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function newNote(i){return {i,time:startAt+i*interval,type:Math.random()<.5?'don':'ka',done:false};}
+function begin(){
+ cancelAnimationFrame(raf);active=true;score=0;combo=0;nextIndex=0;notes=[];
+ interval=60000/Number(bpm.value)/4;startAt=performance.now()+2200;
+ for(let i=0;i<16;i++)notes.push(newNote(i));nextIndex=16;
+ settings.classList.add('hidden');result.style.display='none';gamePanel.classList.remove('hidden');
+ document.getElementById('liveBpm').textContent=bpm.value;comboEl.textContent='0';scoreEl.textContent='0';
+ statusEl.textContent='スタート！';resize();raf=requestAnimationFrame(frame);
+}
+function finish(reason){
+ if(!active)return;active=false;cancelAnimationFrame(raf);
+ document.getElementById('finalScore').textContent=score;
+ document.getElementById('resultTitle').textContent=reason==='miss'?'ミス！ゲーム終了':'ゲーム終了';
+ document.getElementById('resultMessage').textContent=reason==='miss'?'タイミングまたは音符の種類が違いました。': 'お疲れさま！';
+ gamePanel.classList.add('hidden');result.style.display='block';
+}
+function draw(now){
+ ctx.clearRect(0,0,width,height);
+ const y=height*.52,hitX=width*.23,travel=width*.62,lead=2200;
+ ctx.fillStyle='#202b3b';ctx.fillRect(0,y-3,width,6);
+ // 小節線：16個ごと
+ for(let i=0;i<=nextIndex+2;i++){
+  if(i%16!==0)continue;
+  const t=startAt+i*interval,x=hitX+((t-now)/lead)*travel;
+  if(x>-5&&x<width+5){ctx.strokeStyle='#718096';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,height-20);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#aab5c5';ctx.font='11px sans-serif';ctx.fillText('小節',x+4,15);}
+ }
+ ctx.fillStyle='#ffd166';ctx.fillRect(hitX-2,17,4,height-34);
+ ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(hitX,y,5,0,Math.PI*2);ctx.fill();
+ for(const n of notes){
+  if(n.done)continue;
+  const x=hitX+((n.time-now)/lead)*travel;
+  if(x < -40 || x > width+45)continue;
+  const color=n.type==='don'?'#ff626b':'#54baff';
+  ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#141922';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.type==='don'?'ドン':'カッ',x,y+1);
+ }
+ ctx.textAlign='start';ctx.textBaseline='alphabetic';
+}
+function frame(now){
+ if(!active)return;
+ while(nextIndex<Math.floor((now-startAt)/interval)+18){notes.push(newNote(nextIndex));nextIndex++;}
+ for(const n of notes){if(!n.done&&now>n.time+hitWindow){n.done=true;finish('miss');return;}}
+ notes=notes.filter(n=>!n.done||now-n.time<500);
+ draw(now);
+ const next=notes.find(n=>!n.done);
+ statusEl.textContent=next?'次：'+(next.type==='don'?'ドン':'カッ'):'';
+ raf=requestAnimationFrame(frame);
+}
+function hit(type){
+ if(!active)return;
+ const now=performance.now();
+ const target=notes.filter(n=>!n.done).sort((a,b)=>Math.abs(a.time-now)-Math.abs(b.time-now))[0];
+ if(!target||Math.abs(target.time-now)>hitWindow)return;
+ if(target.type!==type){finish('miss');return;}
+ target.done=true;score++;combo++;comboEl.textContent=combo;scoreEl.textContent=score;
+ statusEl.textContent='良！';
+}
+bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
+startBtn.addEventListener('click',begin);
+document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
+donBtn.addEventListener('pointerdown',e=>{e.preventDefault();hit('don');});
+kaBtn.addEventListener('pointerdown',e=>{e.preventDefault();hit('ka');});
+window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
+window.addEventListener('resize',()=>{if(active)resize();});
+resize();
+})();
+</script>
+</body></html>
