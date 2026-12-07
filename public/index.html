@@ -95,7 +95,7 @@ function finish(reason){
 }
 function draw(now){
  ctx.clearRect(0,0,width,height);
- const y=height*.52,hitX=width*.15,noteGap=36;
+ const y=height*.52,hitX=28,noteGap=20;
  ctx.fillStyle='#202b3b';ctx.fillRect(0,y-3,width,6);
  // 小節線：16個ごと
  for(let i=0;i<=nextIndex+2;i++){
@@ -110,9 +110,9 @@ function draw(now){
   const x=hitX+((n.time-now)/interval)*noteGap;
   if(x < -40 || x > width+45)continue;
   const color=n.type==='don'?'#ff626b':'#54baff';
-  ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
-  ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
-  ctx.fillStyle='#141922';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.type==='don'?'ドン':'カッ',x,y+1);
+  ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#141922';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n.type==='don'?'ドン':'カッ',x,y+1);
  }
  ctx.textAlign='start';ctx.textBaseline='alphabetic';
 }
