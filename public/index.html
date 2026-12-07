@@ -23,7 +23,7 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 .play-area{margin-top:12px;height:300px;border:3px solid #f5f7fb;border-radius:10px;overflow:hidden;position:relative;background:var(--blue);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ka-zone{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:22px;color:#111;font-size:28px;font-weight:900;touch-action:none}
 .don-zone{position:absolute;bottom:0;left:0;width:100%;height:min(50vw,100%);background:var(--red);border:4px solid #fff;border-bottom:0;border-radius:999px 999px 0 0;display:flex;align-items:center;justify-content:center;color:#111;font-size:28px;font-weight:900;touch-action:none;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
-.play-area:active{filter:brightness(.96)}
+
 .hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
 #result{display:none;text-align:center}#result h2{margin:4px 0 8px}#result strong{font-size:36px;color:var(--gold)}
 #retryBtn{width:100%;padding:15px;background:var(--gold);color:#222;font-size:17px;margin-top:14px}
@@ -48,10 +48,9 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 <div class="stat">BPM<strong id="liveBpm">180</strong></div>
 </div>
 <canvas id="field" aria-label="流れてくるドンとカッのノーツ"></canvas>
-<div class="status" id="status">準備中...</div>
 <div class="play-area" id="playArea">
-<div class="ka-zone" id="kaZone">カッ</div>
-<div class="don-zone" id="donZone">ドン</div>
+<div class="ka-zone" id="kaZone"></div>
+<div class="don-zone" id="donZone"></div>
 </div>
 <p class="hint">音符が判定ラインに重なった瞬間にタップ！1回でもミスすると終了</p>
 </section>
@@ -68,7 +67,7 @@ const bpm=document.getElementById('bpm'),bpmValue=document.getElementById('bpmVa
 const startBtn=document.getElementById('startBtn'),settings=document.getElementById('settings');
 const gamePanel=document.getElementById('gamePanel'),result=document.getElementById('result');
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
-const statusEl=document.getElementById('status'),comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
+const comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
 const playArea=document.getElementById('playArea');
 let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
 const GOOD_WINDOW=25.025,OK_WINDOW=101,BAD_WINDOW=108.442;
@@ -87,7 +86,7 @@ function begin(){
  for(let i=0;i<16;i++)notes.push(newNote(i));nextIndex=16;
  settings.classList.add('hidden');result.style.display='none';gamePanel.classList.remove('hidden');
  document.getElementById('liveBpm').textContent=bpm.value;comboEl.textContent='0';scoreEl.textContent='0';
- statusEl.textContent='スタート！';resize();raf=requestAnimationFrame(frame);
+ resize();raf=requestAnimationFrame(frame);
 }
 function finish(reason){
  if(!active)return;active=false;cancelAnimationFrame(raf);
@@ -131,7 +130,6 @@ function frame(now){
  notes=notes.filter(n=>!n.done||now-n.time<500);
  draw(now);
  const next=notes.find(n=>!n.done);
- statusEl.textContent=next?'次：'+(next.type==='don'?'ドン':'カッ'):'';
  raf=requestAnimationFrame(frame);
 }
 function hit(type,inputTime=performance.now()){
@@ -144,10 +142,10 @@ function hit(type,inputTime=performance.now()){
  let judgement;
  if(diff<=GOOD_WINDOW){judgement='良';combo++;}
  else if(diff<=OK_WINDOW){judgement='可';combo++;}
- else {statusEl.textContent='不可！';finish('bad');return;}
+ else {finish('bad');return;}
  lastJudgement=judgement;judgementUntil=performance.now()+450;
  comboEl.textContent=combo;
- statusEl.textContent=judgement+'！';
+
 }
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
