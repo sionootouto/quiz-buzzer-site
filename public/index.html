@@ -21,7 +21,7 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 #gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}\n@media(max-width:600px){#gamePanel{width:calc(100vw - 12px);margin-left:calc((100% - 100vw)/2 + 6px);margin-right:calc((100% - 100vw)/2 + 6px)}#gamePanel canvas{height:220px}}
 .status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
 .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.hit{min-height:82px;font-size:23px;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.hit{min-height:82px;font-size:23px;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hit small{font-size:12px;font-weight:600}.don{background:var(--red)}.ka{background:var(--blue)}
 .hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
 #result{display:none;text-align:center}#result h2{margin:4px 0 8px}#result strong{font-size:36px;color:var(--gold)}
@@ -131,7 +131,7 @@ function frame(now){
 function hit(type){
  if(!active)return;
  const now=performance.now();
- const target=notes.filter(n=>!n.done).sort((a,b)=>Math.abs(a.time-now)-Math.abs(b.time-now))[0];
+ const target=notes.find(n=>!n.done);
  if(!target||Math.abs(target.time-now)>hitWindow)return;
  if(target.type!==type){finish('miss');return;}
  target.done=true;score++;combo++;comboEl.textContent=combo;scoreEl.textContent=score;
@@ -140,8 +140,9 @@ function hit(type){
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
-for(const btn of [donLeftBtn,donRightBtn])btn.addEventListener('pointerdown',e=>{e.preventDefault();hit('don');});
-for(const btn of [kaLeftBtn,kaRightBtn])btn.addEventListener('pointerdown',e=>{e.preventDefault();hit('ka');});
+function bindHitButton(btn,type){btn.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.isPrimary===false)return;e.preventDefault();try{btn.setPointerCapture(e.pointerId);}catch(_){}hit(type);});}
+for(const btn of [donLeftBtn,donRightBtn])bindHitButton(btn,'don');
+for(const btn of [kaLeftBtn,kaRightBtn])bindHitButton(btn,'ka');
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
 resize();
