@@ -140,7 +140,7 @@ function hit(type,inputTime=performance.now()){
  let judgement;
  if(diff<=GOOD_WINDOW){judgement='良';combo++;}
  else if(diff<=OK_WINDOW){judgement='可';combo++;}
- else {judgement='不可';combo=0;}
+ else {statusEl.textContent='不可！';finish('bad');return;}
  comboEl.textContent=combo;
  statusEl.textContent=judgement+'！';
 }
