@@ -20,9 +20,11 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 .stats{display:flex;justify-content:space-between;gap:12px}.stat{color:var(--muted);font-size:12px}.stat strong{display:block;color:#fff;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
 #gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}\n@media(max-width:600px){#gamePanel{width:calc(100vw - 12px);margin-left:calc((100% - 100vw)/2 + 6px);margin-right:calc((100% - 100vw)/2 + 6px)}#gamePanel canvas{height:220px}}
 .status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
-.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.hit{min-height:82px;font-size:23px;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.hit small{font-size:12px;font-weight:600}.don{background:var(--red)}.ka{background:var(--blue)}
+.play-area{margin-top:12px;height:270px;border:3px solid #f5f7fb;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.play-zone{display:flex;align-items:center;justify-content:center;color:#111;font-size:28px;font-weight:900;touch-action:none}
+.ka-zone{height:60%;background:var(--blue);border-bottom:3px solid #171b24}
+.don-zone{height:40%;background:var(--red)}
+.play-zone:active{filter:brightness(.88)}
 .hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
 #result{display:none;text-align:center}#result h2{margin:4px 0 8px}#result strong{font-size:36px;color:var(--gold)}
 #retryBtn{width:100%;padding:15px;background:var(--gold);color:#222;font-size:17px;margin-top:14px}
@@ -48,11 +50,9 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 </div>
 <canvas id="field" aria-label="流れてくるドンとカッのノーツ"></canvas>
 <div class="status" id="status">準備中...</div>
-<div class="controls">
-<button class="hit ka" id="kaLeftBtn">カッ<small>左手</small></button>
-<button class="hit don" id="donLeftBtn">ドン<small>左手</small></button>
-<button class="hit don" id="donRightBtn">ドン<small>右手</small></button>
-<button class="hit ka" id="kaRightBtn">カッ<small>右手</small></button>
+<div class="play-area" id="playArea">
+<div class="play-zone ka-zone" id="kaZone"><span>カッ</span></div>
+<div class="play-zone don-zone" id="donZone"><span>ドン</span></div>
 </div>
 <p class="hint">音符が判定ラインに重なった瞬間にタップ！1回でもミスすると終了</p>
 </section>
@@ -70,7 +70,7 @@ const startBtn=document.getElementById('startBtn'),settings=document.getElementB
 const gamePanel=document.getElementById('gamePanel'),result=document.getElementById('result');
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const statusEl=document.getElementById('status'),comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
-const kaLeftBtn=document.getElementById('kaLeftBtn'),donLeftBtn=document.getElementById('donLeftBtn'),donRightBtn=document.getElementById('donRightBtn'),kaRightBtn=document.getElementById('kaRightBtn');
+const playArea=document.getElementById('playArea');
 let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
 const GOOD_WINDOW=25.025,OK_WINDOW=101,BAD_WINDOW=108.442;
 function hitWindow(){return BAD_WINDOW;}
@@ -153,9 +153,14 @@ function hit(type,inputTime=performance.now()){
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
-function bindHitButton(btn,type){btn.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.isPrimary===false)return;e.preventDefault();hit(type,Number.isFinite(e.timeStamp)?e.timeStamp:performance.now());});}
-for(const btn of [donLeftBtn,donRightBtn])bindHitButton(btn,'don');
-for(const btn of [kaLeftBtn,kaRightBtn])bindHitButton(btn,'ka');
+playArea.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ e.preventDefault();
+ const rect=playArea.getBoundingClientRect();
+ const relativeY=e.clientY-rect.top;
+ const type=relativeY<rect.height*.6?'ka':'don';
+ hit(type,Number.isFinite(e.timeStamp)?e.timeStamp:performance.now());
+});
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
 resize();
