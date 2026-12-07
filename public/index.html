@@ -74,7 +74,7 @@ const kaLeftBtn=document.getElementById('kaLeftBtn'),donLeftBtn=document.getElem
 let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
 const GOOD_WINDOW=25.025,OK_WINDOW=75.075,BAD_WINDOW=108.442;
 function hitWindow(){return BAD_WINDOW;}
-let width=0,height=0,dpr=1;
+let width=0,height=0,dpr=1,lastJudgement='',judgementUntil=0;
 function resize(){
  const rect=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
  width=Math.max(1,rect.width);height=Math.max(1,rect.height);
@@ -107,8 +107,13 @@ function draw(now){
   const t=startAt+i*interval,x=hitX+((t-now)/interval)*noteGap;
   if(x>-5&&x<width+5){ctx.strokeStyle='#718096';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,height-20);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#aab5c5';ctx.font='11px sans-serif';ctx.fillText('小節',x+4,15);}
  }
- ctx.fillStyle='#ffd166';ctx.fillRect(hitX-2,17,4,height-34);
- ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(hitX,y,5,0,Math.PI*2);ctx.fill();
+ // 判定枠：音符がちょうど収まる丸
+ ctx.strokeStyle='#ffd166';ctx.lineWidth=3;ctx.beginPath();ctx.arc(hitX,y,14,0,Math.PI*2);ctx.stroke();
+ if(lastJudgement&&now<judgementUntil){
+  ctx.fillStyle=lastJudgement==='良'?'#ffd166':'#54baff';
+  ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillText(lastJudgement,hitX,y-19);
+ }
  for(const n of notes){
   if(n.done)continue;
   const x=hitX+((n.time-now)/interval)*noteGap;
@@ -141,6 +146,7 @@ function hit(type,inputTime=performance.now()){
  if(diff<=GOOD_WINDOW){judgement='良';combo++;}
  else if(diff<=OK_WINDOW){judgement='可';combo++;}
  else {statusEl.textContent='不可！';finish('bad');return;}
+ lastJudgement=judgement;judgementUntil=performance.now()+450;
  comboEl.textContent=combo;
  statusEl.textContent=judgement+'！';
 }
