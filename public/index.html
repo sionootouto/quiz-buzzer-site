@@ -169,15 +169,17 @@ function hit(type,inputTime=performance.now()){
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
-playArea.addEventListener('pointerdown',e=>{
+document.addEventListener('pointerdown',e=>{
+ if(!active)return;
  if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.target.closest('button,input,select,textarea,a'))return;
  e.preventDefault();
  const redRect=document.getElementById('donZone').getBoundingClientRect();
  const dx=e.clientX-(redRect.left+redRect.width/2);
  const dy=redRect.bottom-e.clientY;
  const rx=redRect.width/2,ry=redRect.height;
- const inRed=dy>=0&&dy<=ry&&(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry)<=1;
- const type=inRed?'don':'ka';
+ const inDon=dy>=0&&dy<=ry&&(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry)<=1;
+ const type=inDon?'don':'ka';
  const now=performance.now();
  const eventTime=Number.isFinite(e.timeStamp)&&Math.abs(e.timeStamp-now)<1000?e.timeStamp:now;
  hit(type,eventTime);
