@@ -149,7 +149,12 @@ function frame(now){
 function hit(type,inputTime=performance.now()){
  if(!active)return;
  const target=notes.find(n=>!n.done);
- if(!target||Math.abs(target.time-inputTime)>hitWindow())return;
+ if(!target)return;
+ const timingDiff=inputTime-target.time;
+ if(Math.abs(timingDiff)>hitWindow()){
+  lastJudgement=timingDiff<0?'早い':'遅い';judgementUntil=performance.now()+450;
+  return;
+ }
  if(target.type!==type){finish('miss');return;}
  target.done=true;score++;scoreEl.textContent=score;
  const diff=Math.abs(target.time-inputTime);
@@ -167,13 +172,15 @@ document.getElementById('retryBtn').addEventListener('click',()=>{result.style.d
 playArea.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
  e.preventDefault();
- const rect=playArea.getBoundingClientRect();
- const x=e.clientX-rect.left,y=e.clientY-rect.top;
- const radius=rect.width/2,cx=radius,cy=rect.height;
- const inUpperSemicircle=(y<=cy)&&((x-cx)*(x-cx)+(y-cy)*(y-cy)<=radius*radius);
- const type=inUpperSemicircle?'don':'ka';
- const inputTime=Number.isFinite(e.timeStamp)?e.timeStamp:performance.now();
- hit(type,inputTime);
+ const redRect=document.getElementById('donZone').getBoundingClientRect();
+ const dx=e.clientX-(redRect.left+redRect.width/2);
+ const dy=redRect.bottom-e.clientY;
+ const rx=redRect.width/2,ry=redRect.height;
+ const inRed=dy>=0&&dy<=ry&&(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry)<=1;
+ const type=inRed?'don':'ka';
+ const now=performance.now();
+ const eventTime=Number.isFinite(e.timeStamp)&&Math.abs(e.timeStamp-now)<1000?e.timeStamp:now;
+ hit(type,eventTime);
 },{passive:false});
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
