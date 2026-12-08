@@ -39,6 +39,7 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 <div class="setting-head"><label for="bpm">BPM</label><output id="bpmValue">180</output></div>
 <input id="bpm" type="range" min="60" max="300" step="1" value="180">
 <div class="range-labels"><span>60</span><span>300</span></div>
+<label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14px"><input id="debugDonOnly" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold)">デバッグモード（ドンのみ）</label>
 <button id="startBtn">ゲームスタート</button>
 </section>
 <section class="panel hidden" id="gamePanel">
@@ -85,7 +86,7 @@ function resize(){
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-function newNote(i){return {i,time:chartStartAt+i*interval,type:Math.random()<.5?'don':'ka',done:false};}
+function newNote(i){return {i,time:chartStartAt+i*interval,type:document.getElementById('debugDonOnly').checked?'don':(Math.random()<.5?'don':'ka'),done:false};}
 function begin(){
  cancelAnimationFrame(raf);active=true;score=0;combo=0;nextIndex=0;notes=[];
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
