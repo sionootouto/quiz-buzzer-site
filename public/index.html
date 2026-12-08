@@ -175,22 +175,31 @@ function hit(type,inputTime=performance.now()){
 bpm.addEventListener('input',()=>{bpmValue.textContent=bpm.value;});
 startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
-document.addEventListener('pointerdown',e=>{
+function handleTapAt(clientX,clientY,eventTime){
+ const redRect=document.getElementById('donZone').getBoundingClientRect();
+ const dx=clientX-(redRect.left+redRect.width/2);
+ const dy=redRect.bottom-clientY;
+ const rx=redRect.width/2,ry=redRect.height;
+ const belowSemicircle=clientY>=redRect.bottom;
+ const insideSemicircle=dy>=0&&dy<=ry&&(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry)<=1;
+ hit(belowSemicircle||insideSemicircle?'don':'ka',eventTime);
+}
+// iPhoneの複数指入力はTouch Eventsで処理し、追加された指を1本ずつ判定する
+document.addEventListener('touchstart',e=>{
  if(!active)return;
- if(e.pointerType==='mouse'&&e.button!==0)return;
  if(e.target.closest('button,input,select,textarea,a'))return;
  e.preventDefault();
- const redRect=document.getElementById('donZone').getBoundingClientRect();
- const dx=e.clientX-(redRect.left+redRect.width/2);
- const dy=redRect.bottom-e.clientY;
- const rx=redRect.width/2,ry=redRect.height;
- const belowSemicircle=e.clientY>=redRect.bottom;
- const insideSemicircle=dy>=0&&dy<=ry&&(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry)<=1;
- const inDon=belowSemicircle||insideSemicircle;
- const type=inDon?'don':'ka';
+ const eventTime=Number.isFinite(e.timeStamp)&&Math.abs(e.timeStamp-performance.now())<1000?e.timeStamp:performance.now();
+ for(const touch of e.changedTouches)handleTapAt(touch.clientX,touch.clientY,eventTime);
+},{passive:false});
+// マウス操作は従来どおりPointer Eventsで処理
+document.addEventListener('pointerdown',e=>{
+ if(!active||e.pointerType!=='mouse'||e.button!==0)return;
+ if(e.target.closest('button,input,select,textarea,a'))return;
+ e.preventDefault();
  const now=performance.now();
  const eventTime=Number.isFinite(e.timeStamp)&&Math.abs(e.timeStamp-now)<1000?e.timeStamp:now;
- hit(type,eventTime);
+ handleTapAt(e.clientX,e.clientY,eventTime);
 },{passive:false});
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
