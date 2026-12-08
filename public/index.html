@@ -20,7 +20,7 @@ button{border:0;border-radius:13px;font:inherit;font-weight:800;cursor:pointer;t
 .stats{display:flex;justify-content:space-between;gap:12px}.stat{color:var(--muted);font-size:12px}.stat strong{display:block;color:#fff;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}
 #gamePanel{padding:12px}canvas{display:block;width:100%;height:220px;border-radius:12px;background:#111722}\n@media(max-width:600px){#gamePanel{width:calc(100vw - 12px);margin-left:calc((100% - 100vw)/2 + 6px);margin-right:calc((100% - 100vw)/2 + 6px)}#gamePanel canvas{height:220px}}
 .status{text-align:center;min-height:26px;margin:11px 0 3px;font-weight:700}
-.play-area{margin-top:12px;height:300px;border:3px solid #f5f7fb;border-radius:10px;overflow:hidden;position:relative;background:var(--blue);touch-action:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.play-area{margin-top:12px;height:300px;border:3px solid #f5f7fb;border-radius:10px;overflow:hidden;position:relative;background:var(--blue);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .ka-zone{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:22px;color:#111;font-size:28px;font-weight:900;touch-action:auto}
 .don-zone{position:absolute;bottom:0;left:0;width:100%;height:min(50vw,100%);background:var(--red);border:4px solid #fff;border-bottom:0;border-radius:999px 999px 0 0;display:flex;align-items:center;justify-content:center;color:#111;font-size:28px;font-weight:900;touch-action:none;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
 
@@ -166,13 +166,15 @@ startBtn.addEventListener('click',begin);
 document.getElementById('retryBtn').addEventListener('click',()=>{result.style.display='none';settings.classList.remove('hidden');});
 playArea.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
+ e.preventDefault();
  const rect=playArea.getBoundingClientRect();
  const x=e.clientX-rect.left,y=e.clientY-rect.top;
  const radius=rect.width/2,cx=radius,cy=rect.height;
  const inUpperSemicircle=(y<=cy)&&((x-cx)*(x-cx)+(y-cy)*(y-cy)<=radius*radius);
  const type=inUpperSemicircle?'don':'ka';
- hit(type,performance.now());
-});
+ const inputTime=Number.isFinite(e.timeStamp)?e.timeStamp:performance.now();
+ hit(type,inputTime);
+},{passive:false});
 window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='f'||e.key==='ArrowLeft')hit('don');if(e.key==='j'||e.key==='ArrowRight')hit('ka');});
 window.addEventListener('resize',()=>{if(active)resize();});
 
