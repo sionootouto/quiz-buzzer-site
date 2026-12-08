@@ -7,7 +7,7 @@
 <title>でたらめ長複合トレーニング</title>
 <style>
 :root{color-scheme:dark;--bg:#171b24;--panel:#222936;--muted:#aab5c5;--gold:#ffd166;--red:#ff626b;--blue:#54baff}
-*{box-sizing:border-box}html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0;margin:0;overflow:hidden;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-ms-touch-action:none}body{position:fixed;inset:0;margin:0;overflow:hidden;background:var(--bg);color:#f5f7fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
 main{width:min(1100px,100%);height:100%;overflow:hidden;margin:auto;padding:22px 15px calc(26px + env(safe-area-inset-bottom))}
 h1{text-align:center;font-size:clamp(23px,6vw,32px);margin:7px 0 5px}.subtitle{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
 .panel{background:var(--panel);border:1px solid #354052;border-radius:18px;padding:17px;margin:14px 0}
@@ -69,6 +69,11 @@ const gamePanel=document.getElementById('gamePanel'),result=document.getElementB
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
 const playArea=document.getElementById('playArea');
+// iOS Safariのページ拡大ジェスチャーを無効化（複数指のタップ入力は維持）
+['gesturestart','gesturechange','gestureend'].forEach(type=>{
+ document.addEventListener(type,e=>e.preventDefault(),{passive:false});
+});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 let active=false,raf=0,startAt=0,chartStartAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
 let audioCtx=null,nextBeat=0;
 const GOOD_WINDOW=25.025,OK_WINDOW=101,BAD_WINDOW=108.442;
