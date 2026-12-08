@@ -69,7 +69,7 @@ const gamePanel=document.getElementById('gamePanel'),result=document.getElementB
 const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
 const playArea=document.getElementById('playArea');
-let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
+let active=false,raf=0,startAt=0,chartStartAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
 let audioCtx=null,nextBeat=0;
 const GOOD_WINDOW=25.025,OK_WINDOW=101,BAD_WINDOW=108.442;
 function hitWindow(){return BAD_WINDOW;}
@@ -80,12 +80,12 @@ function resize(){
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-function newNote(i){return {i,time:startAt+i*interval,type:Math.random()<.5?'don':'ka',done:false};}
+function newNote(i){return {i,time:chartStartAt+i*interval,type:Math.random()<.5?'don':'ka',done:false};}
 function begin(){
  cancelAnimationFrame(raf);active=true;score=0;combo=0;nextIndex=0;notes=[];
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(AudioContextClass){try{if(!audioCtx)audioCtx=new AudioContextClass();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){audioCtx=null;}}
- interval=60000/Number(bpm.value)/4;startAt=performance.now()+1200;nextBeat=0;
+ interval=60000/Number(bpm.value)/4;startAt=performance.now()+1200;chartStartAt=startAt+interval*16;nextBeat=0;
  for(let i=0;i<16;i++)notes.push(newNote(i));nextIndex=16;
  settings.classList.add('hidden');result.style.display='none';gamePanel.classList.remove('hidden');
  document.getElementById('liveBpm').textContent=bpm.value;comboEl.textContent='0';scoreEl.textContent='0';
@@ -106,7 +106,7 @@ function draw(now){
  // 小節線：16個ごと
  for(let i=0;i<=nextIndex+2;i++){
   if(i%16!==0)continue;
-  const t=startAt+i*interval,x=hitX+((t-now)/interval)*noteGap;
+  const t=chartStartAt+i*interval,x=hitX+((t-now)/interval)*noteGap;
   if(x>-5&&x<width+5){ctx.strokeStyle='#718096';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,height-20);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#aab5c5';ctx.font='11px sans-serif';ctx.fillText('小節',x+4,15);}
  }
  // 判定枠：音符がちょうど収まる丸
@@ -139,7 +139,7 @@ function frame(now){
  if(!active)return;
  const beatMs=interval*4;
  while(startAt+nextBeat*beatMs<=now+120){playMetronomeClick(startAt+nextBeat*beatMs,nextBeat);nextBeat++;}
- while(nextIndex<Math.floor((now-startAt)/interval)+18){notes.push(newNote(nextIndex));nextIndex++;}
+ while(nextIndex<Math.floor((now-chartStartAt)/interval)+18){notes.push(newNote(nextIndex));nextIndex++;}
  for(const n of notes){if(!n.done&&now>n.time+hitWindow()){n.done=true;finish('miss');return;}}
  notes=notes.filter(n=>!n.done||now-n.time<500);
  draw(now);
