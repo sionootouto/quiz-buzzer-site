@@ -70,6 +70,7 @@ const canvas=document.getElementById('field'),ctx=canvas.getContext('2d');
 const comboEl=document.getElementById('combo'),scoreEl=document.getElementById('score');
 const playArea=document.getElementById('playArea');
 let active=false,raf=0,startAt=0,interval=0,notes=[],nextIndex=0,score=0,combo=0,best=0;
+let audioCtx=null,nextBeat=0;
 const GOOD_WINDOW=25.025,OK_WINDOW=101,BAD_WINDOW=108.442;
 function hitWindow(){return BAD_WINDOW;}
 let width=0,height=0,dpr=1,lastJudgement='',judgementUntil=0;
@@ -82,7 +83,9 @@ function resize(){
 function newNote(i){return {i,time:startAt+i*interval,type:Math.random()<.5?'don':'ka',done:false};}
 function begin(){
  cancelAnimationFrame(raf);active=true;score=0;combo=0;nextIndex=0;notes=[];
- interval=60000/Number(bpm.value)/4;startAt=performance.now()+2200;
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(AudioContextClass){try{if(!audioCtx)audioCtx=new AudioContextClass();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){audioCtx=null;}}
+ interval=60000/Number(bpm.value)/4;startAt=performance.now()+1200;nextBeat=0;
  for(let i=0;i<16;i++)notes.push(newNote(i));nextIndex=16;
  settings.classList.add('hidden');result.style.display='none';gamePanel.classList.remove('hidden');
  document.getElementById('liveBpm').textContent=bpm.value;comboEl.textContent='0';scoreEl.textContent='0';
@@ -90,6 +93,7 @@ function begin(){
 }
 function finish(reason){
  if(!active)return;active=false;cancelAnimationFrame(raf);
+ nextBeat=0;
  document.getElementById('finalScore').textContent=score;
  document.getElementById('resultTitle').textContent=reason==='miss'?'ミス！ゲーム終了':'ゲーム終了';
  document.getElementById('resultMessage').textContent=reason==='miss'?'タイミングまたは音符の種類が違いました。': 'お疲れさま！';
@@ -123,8 +127,18 @@ function draw(now){
  }
  ctx.textAlign='start';ctx.textBaseline='alphabetic';
 }
+function playMetronomeClick(beatTime,beatIndex){
+ if(!audioCtx||audioCtx.state!=='running')return;
+ const when=audioCtx.currentTime+Math.max(0,(beatTime-performance.now())/1000);
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type='sine';osc.frequency.value=beatIndex%4===0?1320:880;
+ gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(0.22,when+0.003);gain.gain.exponentialRampToValueAtTime(0.0001,when+0.045);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(when);osc.stop(when+0.05);
+}
 function frame(now){
  if(!active)return;
+ const beatMs=interval*4;
+ while(startAt+nextBeat*beatMs<=now+120){playMetronomeClick(startAt+nextBeat*beatMs,nextBeat);nextBeat++;}
  while(nextIndex<Math.floor((now-startAt)/interval)+18){notes.push(newNote(nextIndex));nextIndex++;}
  for(const n of notes){if(!n.done&&now>n.time+hitWindow()){n.done=true;finish('miss');return;}}
  notes=notes.filter(n=>!n.done||now-n.time<500);
