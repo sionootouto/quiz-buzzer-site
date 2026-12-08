@@ -129,7 +129,7 @@ function draw(now){
 }
 function playMetronomeClick(beatTime,beatIndex){
  if(!audioCtx||audioCtx.state!=='running')return;
- const when=audioCtx.currentTime+Math.max(0,(beatTime-performance.now())/1000)+0.020;
+ const when=audioCtx.currentTime+Math.max(0,(beatTime-performance.now())/1000)+0.040;
  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
  osc.type='sine';osc.frequency.value=beatIndex%4===0?1320:880;
  gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(0.22,when+0.003);gain.gain.exponentialRampToValueAtTime(0.0001,when+0.045);
